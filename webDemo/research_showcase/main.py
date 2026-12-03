@@ -25,6 +25,8 @@ async def simulation_ws(websocket: WebSocket):
                 data = json.loads(msg)
                 if data.get("action") == "reset":
                     engine.reset()
+                elif data.get("action") == "toggle_pause":
+                    engine.paused = not engine.paused
                 else:
                     engine.update_params(data)
         except WebSocketDisconnect:
@@ -36,7 +38,7 @@ async def simulation_ws(websocket: WebSocket):
         while True:
             state = engine.step(dt=0.05)
             await websocket.send_json(state)
-            await asyncio.sleep(0.05)  # 20 FPS physics loop
+            await asyncio.sleep(0.05)
     except WebSocketDisconnect:
         receiver_task.cancel()
 

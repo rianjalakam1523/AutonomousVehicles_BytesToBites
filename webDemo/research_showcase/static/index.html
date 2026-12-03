@@ -17,22 +17,42 @@
     <div id="viewport"></div>
     <aside class="hud-panel">
         <h1>RESEARCH SANDBOX // 3D</h1>
-        <p class="subtitle">Kinematics • Thermodynamics • EM Sensing</p>
-
-        <div class="control-group">
-            <label>Velocity (m/s): <span id="val-vel">3.0</span></label>
-            <input type="range" id="velocity" min="-6" max="12" step="0.5" value="3.0">
-        </div>
-        <div class="control-group">
-            <label>Steering Angle (rad): <span id="val-steer">0.0</span></label>
-            <input type="range" id="steering" min="-0.6" max="0.6" step="0.05" value="0.0">
-        </div>
-        <div class="control-group">
-            <label>EM Interference Noise: <span id="val-noise">0.15</span></label>
-            <input type="range" id="em_noise" min="0.0" max="1.5" step="0.05" value="0.15">
+        
+        <!-- Domain Switching Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-target="tab-kinematics">Kinematics</button>
+            <button class="tab-btn" data-target="tab-thermo">Thermodynamics</button>
+            <button class="tab-btn" data-target="tab-em">EM Sensing</button>
         </div>
 
-        <button id="reset-btn">Reset State Vector</button>
+        <!-- Tab Contents -->
+        <div id="tab-kinematics" class="tab-content active">
+            <div class="control-group">
+                <label>Velocity (m/s) [W/S]: <span id="val-vel">3.0</span></label>
+                <input type="range" id="velocity" min="-6" max="10" step="0.5" value="3.0">
+            </div>
+            <div class="control-group">
+                <label>Steering Angle (rad) [A/D]: <span id="val-steer">0.0</span></label>
+                <input type="range" id="steering" min="-0.6" max="0.6" step="0.05" value="0.0">
+            </div>
+        </div>
+
+        <div id="tab-thermo" class="tab-content" style="display: none;">
+            <p class="tab-desc">Simulates Joule heating and Newton's law of cooling based on motor load and ambient variables.</p>
+        </div>
+
+        <div id="tab-em" class="tab-content" style="display: none;">
+            <div class="control-group">
+                <label>EM Interference Noise: <span id="val-noise">0.15</span></label>
+                <input type="range" id="em_noise" min="0.0" max="1.5" step="0.05" value="0.15">
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-row">
+            <button id="pause-btn">Pause Sim</button>
+            <button id="reset-btn">Reset</button>
+        </div>
 
         <div class="telemetry-box">
             <div>POSE: <span id="tel-pose">0.0, 0.0</span></div>
