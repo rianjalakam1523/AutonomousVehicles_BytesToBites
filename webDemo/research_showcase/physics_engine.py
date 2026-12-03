@@ -42,5 +42,5 @@ class SimulationEngine:
             "pose": {"x": round(self.x, 3), "y": round(self.y, 3), "yaw": round(self.yaw, 4)},
             "thermo": {"core_temp": round(self.core_temp, 2), "power_w": round(power_load, 2)},
             "em": {"snr_db": round(snr, 2), "confidence": round(sensor_confidence, 4)}
-	       "paused": self.paused
+	        "paused": self.paused
         }
