@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interactive Research Showcase</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="viewport"></div>
+    <aside class="hud-panel">
+        <h1>RESEARCH SANDBOX // 3D</h1>
+        <p class="subtitle">Kinematics • Thermodynamics • EM Sensing</p>
+
+        <div class="control-group">
+            <label>Velocity (m/s): <span id="val-vel">3.0</span></label>
+            <input type="range" id="velocity" min="-6" max="12" step="0.5" value="3.0">
+        </div>
+        <div class="control-group">
+            <label>Steering Angle (rad): <span id="val-steer">0.0</span></label>
+            <input type="range" id="steering" min="-0.6" max="0.6" step="0.05" value="0.0">
+        </div>
+        <div class="control-group">
+            <label>EM Interference Noise: <span id="val-noise">0.15</span></label>
+            <input type="range" id="em_noise" min="0.0" max="1.5" step="0.05" value="0.15">
+        </div>
+
+        <button id="reset-btn">Reset State Vector</button>
+
+        <div class="telemetry-box">
+            <div>POSE: <span id="tel-pose">0.0, 0.0</span></div>
+            <div>THERMAL: <span id="tel-temp">42.0 °C</span></div>
+            <div>EM SNR: <span id="tel-snr">25.0 dB</span></div>
+            <div>MODEL CONF: <span id="tel-conf">99.0%</span></div>
+        </div>
+    </aside>
+    <script type="module" src="/static/app.js"></script>
+</body>
+</html>
