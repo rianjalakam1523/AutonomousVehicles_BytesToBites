@@ -1,45 +1,57 @@
+from fastapi import FastAPI, WebSocket
+from fastapi.staticfiles import StaticFiles
 import asyncio
 import json
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from physics_engine import SimulationEngine
 
-# Author: Rian Jalakam
+app = FastAPI()
 
-app = FastAPI(title="Multi-Domain Research Simulation Platform")
-engine = SimulationEngine()
+# Mount the static directory so index.html, JS, CSS, and modules are served directly
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
 
-@app.get("/")
-async def serve_index():
-    return FileResponse("static/index.html")
+# Simulation state
+sim_state = {
+    "paused": False,
+    "pose": {"x": 0.0, "y": 0.0, "yaw": 0.0},
+    "voltage": 12.0,
+    "frequency": 60.0,
+    "em_noise": 0.05,
+    "domain": "overview"
+}
 
+# WebSocket endpoint for real-time simulation updates & controls
 @app.websocket("/ws/sim")
-async def simulation_ws(websocket: WebSocket):
+async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    
-    async def receive_controls():
-        try:
-            while True:
-                msg = await websocket.receive_text()
-                data = json.loads(msg)
-                if data.get("action") == "reset":
-                    engine.reset()
-                elif data.get("action") == "toggle_pause":
-                    engine.paused = not engine.paused
-                else:
-                    engine.update_params(data)
-        except WebSocketDisconnect:
-            pass
-
-    receiver_task = asyncio.create_task(receive_controls())
-
     try:
         while True:
-            state = engine.step(dt=0.05)
-            await websocket.send_json(state)
+            if not sim_state["paused"]:
+                # Simple autonomous motion update loop
+                sim_state["pose"]["x"] += 0.05
+            
+            await websocket.send_text(json.dumps(sim_state))
             await asyncio.sleep(0.05)
-    except WebSocketDisconnect:
-        receiver_task.cancel()
+            
+            # Non-blocking check for incoming client messages
+            try:
+                data = await asyncio.wait_for(websocket.receive_text(), timeout=0.001)
+                msg = json.loads(data)
+                if "action" in msg:
+                    if msg["action"] == "toggle_pause":
+                        sim_state["paused"] = not sim_state["paused"]
+                    elif msg["action"] == "reset":
+                        sim_state["pose"] = {"x": 0.0, "y": 0.0, "yaw": 0.0}
+                if "voltage" in msg:
+                    sim_state["voltage"] = msg["voltage"]
+                if "frequency" in msg:
+                    sim_state["frequency"] = msg["frequency"]
+                if "domain" in msg:
+                    sim_state["domain"] = msg["domain"]
+            except asyncio.TimeoutError:
+                pass
+    except Exception:
+        pass
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+if __name__ == "__main__":
+    import uvicorn
+    # Bound to 0.0.0.0 to accept local and Tailscale/network connections
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

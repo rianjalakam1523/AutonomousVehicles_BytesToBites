@@ -2,65 +2,123 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Interactive Research Showcase</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Research Environment // Jetson Orin Nano</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Import Map for Three.js and Addons -->
     <script type="importmap">
-    {
-        "imports": {
-            "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-            "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
         }
-    }
     </script>
 </head>
 <body>
+
+    <!-- 3D Viewport Container -->
     <div id="viewport"></div>
-    <aside class="hud-panel">
-        <h1>RESEARCH SANDBOX // 3D</h1>
+
+    <!-- Custom Circuit Hover Reticle -->
+    <div id="custom-cursor" class="circuit-reticle"></div>
+
+    <!-- Top Navigation / Domain Tabs -->
+    <div class="hud-panel top-nav">
+        <div class="brand">ORIN-SIM // LABS</div>
+        <div class="tab-container">
+            <button class="tab-btn active" data-target="tab-overview">Overview</button>
+            <button class="tab-btn" data-target="tab-finance">Finance</button>
+            <button class="tab-btn" data-target="tab-circuits">Circuits</button>
+            <button class="tab-btn" data-target="tab-ai">AI / Neural</button>
+        </div>
+    </div>
+
+    <!-- Left HUD: Live Telemetry & Status -->
+    <div class="hud-panel left-panel">
+        <h3>TELEMETRY</h3>
+        <div class="telemetry-row"><span>Status:</span> <strong id="tel-status">ACTIVE</strong></div>
+        <div class="telemetry-row"><span>Domain:</span> <strong id="tel-domain">OVERVIEW</strong></div>
+        <div class="telemetry-row"><span>Metric 1:</span> <strong id="tel-m1">0.00</strong></div>
+        <div class="telemetry-row"><span>Metric 2:</span> <strong id="tel-m2">0.00</strong></div>
         
-        <!-- Domain Switching Tabs -->
-        <div class="tabs">
-            <button class="tab-btn active" data-target="tab-kinematics">Kinematics</button>
-            <button class="tab-btn" data-target="tab-thermo">Thermodynamics</button>
-            <button class="tab-btn" data-target="tab-em">EM Sensing</button>
+        <hr class="hud-divider">
+        
+        <h3>ENVIRONMENT CONTROLS</h3>
+        <div class="control-group">
+            <label>Velocity: <span id="val-vel">1.0</span></label>
+            <input type="range" id="velocity" min="0" max="5" step="0.1" value="1.0">
+        </div>
+        <div class="control-group">
+            <label>Steering: <span id="val-steer">0.0</span></label>
+            <input type="range" id="steering" min="-1" max="1" step="0.05" value="0.0">
+        </div>
+        
+        <div class="btn-grid">
+            <button id="pause-btn" class="hud-btn">Pause Sim</button>
+            <button id="reset-btn" class="hud-btn">Reset</button>
+        </div>
+    </div>
+
+    <!-- Right HUD: Domain-Specific Dynamic Controls -->
+    <div class="hud-panel right-panel">
+        <!-- Overview / General Tab Content -->
+        <div id="tab-overview" class="tab-content active">
+            <h3>SYSTEM OVERVIEW</h3>
+            <p class="desc">Modular multi-domain research environment powered by FastAPI, WebSockets, and Three.js.</p>
+            <div class="control-group">
+                <label>EM Noise: <span id="val-noise">0.05</span></label>
+                <input type="range" id="em_noise" min="0" max="0.5" step="0.01" value="0.05">
+            </div>
         </div>
 
-        <!-- Tab Contents -->
-        <div id="tab-kinematics" class="tab-content active">
+        <!-- Finance Tab Content -->
+        <div id="tab-finance" class="tab-content">
+            <h3>FINANCE TERMINAL</h3>
+            <p class="desc">Stochastic volatility & equity path simulation.</p>
             <div class="control-group">
-                <label>Velocity (m/s) [W/S]: <span id="val-vel">3.0</span></label>
-                <input type="range" id="velocity" min="-6" max="10" step="0.5" value="3.0">
+                <label>Volatility: <span id="val-vol">0.18</span></label>
+                <input type="range" id="volatility" min="0.05" max="0.8" step="0.01" value="0.18">
+            </div>
+            <button id="shock-btn" class="hud-btn action-btn">Trigger Market Shock</button>
+            <button id="move-terminal-btn" class="hud-btn action-btn">Move Computer: OFF</button>
+        </div>
+
+        <!-- Circuits Tab Content -->
+        <div id="tab-circuits" class="tab-content">
+            <h3>CIRCUIT LAB (AC/DC)</h3>
+            <p class="desc">Interactive breadboard schematic & oscilloscope. Click components or wires to configure.</p>
+            <div class="control-group">
+                <label>Voltage (V): <span id="val-volt">12.0</span>V</label>
+                <input type="range" id="voltage" min="1" max="48" step="0.5" value="12.0">
             </div>
             <div class="control-group">
-                <label>Steering Angle (rad) [A/D]: <span id="val-steer">0.0</span></label>
-                <input type="range" id="steering" min="-0.6" max="0.6" step="0.05" value="0.0">
+                <label>Frequency (Hz): <span id="val-freq">60.0</span>Hz</label>
+                <input type="range" id="frequency" min="10" max="200" step="5" value="60.0">
             </div>
         </div>
 
-        <div id="tab-thermo" class="tab-content" style="display: none;">
-            <p class="tab-desc">Simulates Joule heating and Newton's law of cooling based on motor load and ambient variables.</p>
-        </div>
-
-        <div id="tab-em" class="tab-content" style="display: none;">
+        <!-- AI / Neural Tab Content -->
+        <div id="tab-ai" class="tab-content">
+            <h3>NEURAL WORKSTATION</h3>
+            <p class="desc">Jetson TensorRT tensor network & architecture configurator.</p>
             <div class="control-group">
-                <label>EM Interference Noise: <span id="val-noise">0.15</span></label>
-                <input type="range" id="em_noise" min="0.0" max="1.5" step="0.05" value="0.15">
+                <label>Learning Rate: <span id="val-lr">0.001</span></label>
+                <input type="range" id="learning_rate" min="0.0001" max="0.01" step="0.0001" value="0.001">
+            </div>
+            <div class="control-group" style="margin-top: 16px;">
+                <label>Architecture Preset:</label>
+                <select id="ai-preset-select" style="width: 100%; padding: 8px; background: #0b1329; color: #38bdf8; border: 1px solid #1e293b; border-radius: 4px; font-family: monospace; outline: none;">
+                    <option value="mlp">MLP (4-6-6-2)</option>
+                    <option value="cnn">CNN (8-12-8-4)</option>
+                    <option value="transformer">Transformer (6-10-10-6)</option>
+                </select>
             </div>
         </div>
+    </div>
 
-        <!-- Action Buttons -->
-        <div class="button-row">
-            <button id="pause-btn">Pause Sim</button>
-            <button id="reset-btn">Reset</button>
-        </div>
-
-        <div class="telemetry-box">
-            <div>POSE: <span id="tel-pose">0.0, 0.0</span></div>
-            <div>THERMAL: <span id="tel-temp">42.0 °C</span></div>
-            <div>EM SNR: <span id="tel-snr">25.0 dB</span></div>
-            <div>MODEL CONF: <span id="tel-conf">99.0%</span></div>
-        </div>
-    </aside>
-    <script type="module" src="/static/app.js"></script>
+    <!-- Main Entry Script -->
+    <script type="module" src="app.js"></script>
 </body>
 </html>
